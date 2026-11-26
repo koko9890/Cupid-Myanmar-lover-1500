@@ -1,0 +1,51 @@
+name: Build Cupid Myanmar (lover)(1500)APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Cupid Myanmar project
+        run: |
+          mkdir -p app-src
+          unzip -q "cupid-myanmar (1).zip" -d app-src
+          test -f app-src/package.json
+          test -f app-src/package-lock.json
+          test -f app-src/android/gradlew
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        working-directory: app-src
+        run: npm ci
+
+      - name: Build Android debug APK
+        working-directory: app-src
+        run: |
+          chmod +x android/gradlew
+          npm run apk:debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: cupid-myanmar-debug-apk
+          path: app-src/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
